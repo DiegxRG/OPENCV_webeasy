@@ -29,7 +29,7 @@ const MODE_LABELS = {
   cartoon: 'Cartoon',
 }
 
-export default function TopBar({ wsStatus, fps, mode }) {
+export default function TopBar({ wsStatus, fps, mode, activeLab, setActiveLab }) {
   const status = STATUS_CONFIG[wsStatus] || STATUS_CONFIG.error
 
   return (
@@ -46,35 +46,62 @@ export default function TopBar({ wsStatus, fps, mode }) {
         </span>
       </div>
 
-      {/* Center: Active Mode Badge */}
-      <div className="absolute left-1/2 -translate-x-1/2">
-        <div className="bg-surface border border-border rounded-full px-4 py-1 flex items-center gap-2">
-          <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse-glow" />
-          <span className="text-accent text-xs font-mono font-medium tracking-wide uppercase">
-            {MODE_LABELS[mode] || mode}
-          </span>
-        </div>
+      {/* Center: Lab Switcher */}
+      <div className="absolute left-1/2 -translate-x-1/2 flex items-center bg-surface border border-border rounded-full p-1 gap-1">
+        <button
+          onClick={() => setActiveLab('vision')}
+          className={`px-4 py-1.5 rounded-full text-xs font-ui font-bold tracking-widest uppercase transition-all duration-200 ${
+            activeLab === 'vision' 
+              ? 'bg-accent/20 text-accent border border-accent/30 shadow-[0_0_10px_rgba(0,255,136,0.1)]' 
+              : 'text-txt-dim hover:text-txt-bright hover:bg-surface2 border border-transparent'
+          }`}
+        >
+          Vision Lab
+        </button>
+        <button
+          onClick={() => setActiveLab('dataviz')}
+          className={`px-4 py-1.5 rounded-full text-xs font-ui font-bold tracking-widest uppercase transition-all duration-200 ${
+            activeLab === 'dataviz' 
+              ? 'bg-accent2/20 text-accent2 border border-accent2/30 shadow-[0_0_10px_rgba(0,212,255,0.1)]' 
+              : 'text-txt-dim hover:text-txt-bright hover:bg-surface2 border border-transparent'
+          }`}
+        >
+          Data Viz Lab
+        </button>
       </div>
 
-      {/* Right side: Status + FPS */}
+      {/* Right side: Status + FPS (Only show in vision mode) */}
       <div className="flex items-center gap-4">
-        {/* FPS counter */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-txt-dim text-xs font-mono">FPS</span>
-          <span className="text-accent2 text-sm font-mono font-semibold tabular-nums min-w-[28px] text-right">
-            {fps}
-          </span>
-        </div>
+        {activeLab === 'vision' && (
+          <div className="contents">
+            {/* FPS counter */}
+            <div className="flex items-center gap-1.5">
+              <span className="text-txt-dim text-xs font-mono">FPS</span>
+              <span className="text-accent2 text-sm font-mono font-semibold tabular-nums min-w-[28px] text-right">
+                {fps}
+              </span>
+            </div>
 
-        <div className="h-5 w-px bg-border-dim" />
+            <div className="h-5 w-px bg-border-dim" />
 
-        {/* Connection status */}
-        <div className="flex items-center gap-2">
-          <div className={`w-2 h-2 rounded-full ${status.color} ${wsStatus === 'connected' ? 'animate-pulse-glow' : ''}`} />
-          <span className={`text-xs font-mono tracking-wide ${status.text}`}>
-            {status.label}
-          </span>
-        </div>
+            {/* Connection status */}
+            <div className="flex items-center gap-2">
+              <div className={`w-2 h-2 rounded-full ${status.color} ${wsStatus === 'connected' ? 'animate-pulse-glow' : ''}`} />
+              <span className={`text-xs font-mono tracking-wide ${status.text}`}>
+                {status.label}
+              </span>
+            </div>
+            
+            <div className="h-5 w-px bg-border-dim mx-2" />
+            {/* Active Mode Badge */}
+            <div className="bg-surface2 border border-border rounded-md px-3 py-1 flex items-center gap-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse-glow" />
+              <span className="text-accent text-[10px] font-mono font-medium tracking-wide uppercase">
+                {MODE_LABELS[mode] || mode}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </header>
   )

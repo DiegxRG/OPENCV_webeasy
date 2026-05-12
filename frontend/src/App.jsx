@@ -3,6 +3,8 @@ import TopBar from './components/TopBar'
 import Sidebar from './components/Sidebar'
 import VideoFeed from './components/VideoFeed'
 import ControlPanel from './components/ControlPanel'
+import DataVizLab from './components/DataVizLab'
+
 
 const DEFAULT_SETTINGS = {
   mode: 'camera',
@@ -19,6 +21,7 @@ const DEFAULT_SETTINGS = {
 }
 
 export default function App() {
+  const [activeLab, setActiveLab] = useState('vision') // 'vision' or 'dataviz'
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const [wsStatus, setWsStatus] = useState('connecting')
   const [fps, setFps] = useState(0)
@@ -47,35 +50,44 @@ export default function App() {
   }, [])
 
   return (
-    <div className="h-screen flex flex-col bg-app overflow-hidden">
+    <div className="h-screen flex flex-col bg-app overflow-hidden text-text">
       {/* Top Bar */}
-      <TopBar wsStatus={wsStatus} fps={fps} mode={settings.mode} />
+      <TopBar 
+        wsStatus={wsStatus} 
+        fps={fps} 
+        mode={settings.mode} 
+        activeLab={activeLab}
+        setActiveLab={setActiveLab}
+      />
 
-      {/* Main Content: 3-column layout */}
+      {/* Main Content */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar */}
-        <Sidebar
-          activeMode={settings.mode}
-          onModeChange={handleModeChange}
-        />
-
-        {/* Video Feed */}
-        <div className="flex-1 flex items-center justify-center bg-app p-4">
-          <VideoFeed
-            settings={settings}
-            onStatusChange={setWsStatus}
-            onFpsUpdate={setFps}
-          />
-        </div>
-
-        {/* Control Panel */}
-        <ControlPanel
-          settings={settings}
-          updateSetting={updateSetting}
-          updateSettings={updateSettings}
-          overlayLoaded={overlayLoaded}
-          onOverlayLoaded={() => setOverlayLoaded(true)}
-        />
+        {activeLab === 'vision' ? (
+          <div key="vision" className="flex flex-1 overflow-hidden">
+            <Sidebar
+              activeMode={settings.mode}
+              onModeChange={handleModeChange}
+            />
+            <div className="flex-1 flex items-center justify-center bg-app p-4">
+              <VideoFeed
+                settings={settings}
+                onStatusChange={setWsStatus}
+                onFpsUpdate={setFps}
+              />
+            </div>
+            <ControlPanel
+              settings={settings}
+              updateSetting={updateSetting}
+              updateSettings={updateSettings}
+              overlayLoaded={overlayLoaded}
+              onOverlayLoaded={() => setOverlayLoaded(true)}
+            />
+          </div>
+        ) : (
+          <div key="dataviz" className="flex flex-1 overflow-hidden">
+            <DataVizLab />
+          </div>
+        )}
       </div>
     </div>
   )

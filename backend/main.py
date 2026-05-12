@@ -17,6 +17,15 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 
 from processor import process_frame
+from plot_runner import generate_plot
+from pydantic import BaseModel
+from typing import List, Optional
+
+class PlotRequest(BaseModel):
+    plot_type: str
+    x_data: List[float]
+    y_data: Optional[List[float]] = None
+    fmt: Optional[str] = None
 
 # ── FastAPI App ───────────────────────────────────────────────────────────────
 
@@ -64,6 +73,22 @@ async def upload_overlay(file: UploadFile = File(...)):
         "filename": file.filename,
         "shape": list(img.shape),
     }
+
+# ── Generate Plot ────────────────────────────────────────────────────────────
+
+@app.post("/api/plot")
+async def create_plot(req: PlotRequest):
+    try:
+        b64_image = generate_plot(
+            plot_type=req.plot_type,
+            x_data=req.x_data,
+            y_data=req.y_data,
+            fmt=req.fmt
+        )
+        return {"status": "ok", "image": b64_image}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
 
 
 # ── WebSocket video stream ──────────────────────────────────────────────────
